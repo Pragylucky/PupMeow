@@ -31,7 +31,7 @@ export function Field({
 }
 
 export const controlClasses =
-  "w-full rounded-[var(--radius-md)] border-2 border-border bg-surface px-4 py-3 text-[0.95rem] text-text placeholder:text-muted/80 transition-colors hover:border-muted/50 focus:border-primary focus:outline-none focus-visible:outline-none aria-[invalid=true]:border-danger disabled:opacity-60";
+  "w-full rounded-[var(--radius-md)] border-2 border-border bg-surface px-4 py-3 text-[0.95rem] text-text placeholder:text-muted/80 transition-colors hover:border-muted/50 focus:border-primary focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--pm-primary)_18%,transparent)] focus:outline-none focus-visible:outline-none aria-[invalid=true]:border-danger disabled:opacity-60";
 
 export function describedBy(id: string, hint?: unknown, error?: unknown) {
   return [error ? `${id}-error` : null, hint && !error ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;

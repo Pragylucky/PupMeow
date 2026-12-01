@@ -25,7 +25,7 @@ export function Sidebar({
   const nav = SIDEBAR_NAV.filter((item) => aiEnabled || item.href !== "/assistant");
   const items = isAdmin ? [...nav, ADMIN_NAV] : nav;
   return (
-    <div className="no-print hidden w-60 shrink-0 border-r border-border bg-surface md:block lg:w-64">
+    <div className="no-print hidden w-60 shrink-0 border-r border-border/70 bg-surface shadow-[6px_0_24px_-18px_rgb(var(--pm-shade)/0.3)] md:block lg:w-64">
     <aside className="sticky top-0 flex h-dvh flex-col px-3.5 py-5 lg:px-4">
       <Logo href="/home" className="px-2" />
       <nav aria-label="Main" className="no-scrollbar mt-6 flex-1 overflow-y-auto">
@@ -40,7 +40,7 @@ export function Sidebar({
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[0.98rem] font-bold transition-[colors,transform] hover:translate-x-0.5",
-                    active ? "bg-cream text-ink" : "text-muted hover:bg-surface-2 hover:text-text",
+                    active ? "bg-cream text-ink shadow-[inset_0_0_0_2px_rgb(26_34_51/0.85),0_3px_0_rgb(26_34_51/0.85)]" : "text-muted hover:bg-surface-2 hover:text-text",
                   )}
                 >
                   {item.icon === "kaia" ? (

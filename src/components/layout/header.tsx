@@ -20,7 +20,7 @@ export function Header({ profile, unread }: { profile: ProfileRow | null; unread
   const [q, setQ] = useState("");
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
+    <header className="no-print sticky top-0 z-30 border-b border-border/70 bg-surface/95 shadow-[0_6px_20px_-12px_rgb(var(--pm-shade)/0.25)] backdrop-blur-md supports-[backdrop-filter]:bg-surface/75">
       <div className="flex h-16 items-center gap-3 px-4 md:px-6 lg:px-8">
         <Logo href={profile ? "/home" : "/"} className={profile ? "md:hidden" : ""} />
         {profile && <p className="hidden font-heading text-[1.35rem] font-semibold md:block">{titleFor(pathname)}</p>}

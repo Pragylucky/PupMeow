@@ -7,17 +7,17 @@ type Variant = "primary" | "teal" | "secondary" | "violet" | "outline" | "ghost"
 type Size = "sm" | "md" | "lg" | "icon" | "icon-sm";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap select-none [&_svg]:shrink-0 transition-[background-color,box-shadow,transform,color,border-color] active:scale-[0.96] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap select-none [&_svg]:shrink-0 transition-[background-color,box-shadow,transform,color,border-color] active:scale-[0.96] hover:-translate-y-px disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-strong text-on-strong hover:opacity-90",
-  teal: "bg-primary text-on-primary hover:bg-primary-strong",
-  secondary: "bg-secondary text-on-secondary hover:bg-secondary-strong",
-  violet: "bg-cat text-white hover:bg-cat-strong",
+  primary: "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(26_34_51/0.18),0_6px_14px_-6px_rgb(26_34_51/0.35)] bg-strong text-on-strong hover:opacity-90",
+  teal: "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(26_34_51/0.18),0_6px_14px_-6px_rgb(26_34_51/0.35)] bg-primary text-on-primary hover:bg-primary-strong",
+  secondary: "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(26_34_51/0.18),0_6px_14px_-6px_rgb(26_34_51/0.35)] bg-secondary text-on-secondary hover:bg-secondary-strong",
+  violet: "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(26_34_51/0.18),0_6px_14px_-6px_rgb(26_34_51/0.35)] bg-cat text-white hover:bg-cat-strong",
   outline: "border-2 border-border bg-surface text-text hover:border-text",
   ghost: "bg-transparent text-text hover:bg-surface-2",
-  danger: "bg-danger text-white hover:bg-danger-strong",
-  whatsapp: "bg-whatsapp text-on-whatsapp hover:bg-whatsapp-strong",
+  danger: "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(26_34_51/0.18),0_6px_14px_-6px_rgb(26_34_51/0.35)] bg-danger text-white hover:bg-danger-strong",
+  whatsapp: "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(26_34_51/0.18),0_6px_14px_-6px_rgb(26_34_51/0.35)] bg-whatsapp text-on-whatsapp hover:bg-whatsapp-strong",
   white: "bg-white text-ink hover:bg-cream",
   soft: "bg-surface-2 text-text hover:bg-border",
   dim: "bg-black/25 text-white hover:bg-black/35",
