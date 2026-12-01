@@ -2,12 +2,13 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarPlus, Check } from "lucide-react";
+import { AlarmClock, CalendarPlus, Check } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/toast";
 import { downloadIcs, googleCalendarUrl, type CalendarEvent } from "@/lib/calendar";
-import { markHealthDone } from "@/lib/actions/pets";
+import { markHealthDone, setNextDueDate, undoHealthDone } from "@/lib/actions/pets";
+import { addDaysIso } from "@/lib/care";
 import { cn } from "@/lib/utils";
 
 /** "Add to calendar": Google Calendar, or an .ics file for Apple Calendar / Outlook / any phone. */
@@ -50,11 +51,50 @@ export function MarkGivenButton({ recordId, className, variant = "outline", size
       loading={pending}
       onClick={() => start(async () => {
         const r = await markHealthDone(recordId);
-        toast(r.ok ? r.message ?? "Saved" : r.error, r.ok ? "success" : "error");
-        if (r.ok) router.refresh();
+        if (!r.ok) { toast(r.error, "error"); return; }
+        const { newId, oldId, oldDue } = r.data!.undo;
+        toast(r.message ?? "Saved", "success", {
+          label: "Undo",
+          onClick: () => void undoHealthDone(newId, oldId, oldDue).then((u) => {
+            toast(u.ok ? u.message ?? "Undone" : u.error, u.ok ? "info" : "error");
+            router.refresh();
+          }),
+        });
+        router.refresh();
       })}
     >
       {!pending && <Check className="h-[1.1rem] w-[1.1rem]" aria-hidden />} {label}
     </Button>
+  );
+}
+
+const SNOOZES = [{ label: "Tomorrow", days: 1 }, { label: "In 3 days", days: 3 }, { label: "Next week", days: 7 }];
+
+/** Pushes a reminder out a little ("not today") instead of leaving it overdue. Undo puts the old date back. */
+export function SnoozeButton({ recordId, currentDue, tone = "onColor", className }: { recordId: string; currentDue: string; tone?: "onColor" | "white" | "default"; className?: string }) {
+  const router = useRouter();
+  const toast = useToast();
+  const snooze = async (days: number) => {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    const r = await setNextDueDate(recordId, addDaysIso(today, days));
+    if (!r.ok) { toast(r.error, "error"); return; }
+    toast(`Snoozed. We'll remind you ${days === 1 ? "tomorrow" : days === 7 ? "next week" : `in ${days} days`}.`, "success", {
+      label: "Undo",
+      onClick: () => void setNextDueDate(recordId, currentDue).then((u) => { if (!u.ok) toast(u.error, "error"); router.refresh(); }),
+    });
+    router.refresh();
+  };
+  return (
+    <DropdownMenu
+      label="Snooze"
+      align="start"
+      className={className}
+      triggerClassName={cn(
+        "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[0.95rem] font-bold",
+        tone === "onColor" ? "bg-white/45 text-ink hover:bg-white/70" : tone === "white" ? "bg-white text-ink hover:bg-cream" : "border-2 border-border bg-surface text-text hover:border-text",
+      )}
+      trigger={<><AlarmClock className="h-[1.1rem] w-[1.1rem]" aria-hidden /> Snooze</>}
+      items={SNOOZES.map((s) => ({ label: s.label, onSelect: () => void snooze(s.days) }))}
+    />
   );
 }

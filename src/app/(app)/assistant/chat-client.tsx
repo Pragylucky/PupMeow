@@ -37,11 +37,31 @@ const STARTERS = [
   "How do I report a lost dog on Pupmeow?",
 ];
 
+/** Starter questions that use the selected pet's name, so the first message is one tap. */
+function petStarters(name: string, species: string): string[] {
+  const kind = species === "cat" ? "cat" : "dog";
+  return [
+    `What should I feed ${name}?`,
+    `Which vaccines does ${name} need next?`,
+    kind === "dog" ? `Is it too hot to walk ${name} right now?` : `How do I keep ${name} cool in Delhi's heat?`,
+    `Signs that ${name} should see a vet soon`,
+    kind === "dog" ? `How do I keep ticks off ${name} this season?` : `How do I keep fleas off ${name}?`,
+    `Plan a simple weekly routine for ${name}`,
+  ];
+}
+
+const HEALTH_WORDS = /\b(vomit\w*|diarrh\w*|limp\w*|bleed\w*|rash|itch\w*|fever|cough\w*|sneez\w*|lethar\w*|not eating|stopped eating|swollen|wound|infection|poison\w*|seizure\w*|tick|ticks|fleas?|worms?|vaccin\w*|medicine|dose|sick|pain|injur\w*|allerg\w*)\b/i;
+
 const VET_SEARCH = "https://www.google.com/maps/search/?api=1&query=24+hour+veterinary+hospital+near+me";
 /** No bytes yet — server allows ~55s; Groq→Gemini fallback can be slow. */
 const KAIA_CLIENT_WAIT_MS = 58_000;
 
 /** Marks Kaia replies that follow an emergency-sounding message (for saved chats). */
+/** The "not a vet" note shows only under replies about symptoms or medicine, not under every message. */
+function isHealthReply(list: Msg[], i: number) {
+  return list[i].role === "assistant" && i > 0 && list[i - 1].role === "user" && HEALTH_WORDS.test(list[i - 1].content);
+}
+
 export function withEmergencyFlags(list: Msg[]): Msg[] {
   return list.map((m, i) => (m.role === "assistant" && i > 0 && list[i - 1].role === "user" && detectEmergency(list[i - 1].content) ? { ...m, emergency: true } : m));
 }
@@ -178,7 +198,7 @@ export function ChatClient({ conversationId, conversations, initialMessages, pet
           <KaiaAvatar size={44} />
           <div className="min-w-0 flex-1">
             <p className="font-heading text-xl font-semibold leading-tight">Kaia</p>
-            <p className="hidden truncate text-[0.82rem] text-muted sm:block">AI helper, not a vet · in an emergency, call a clinic</p>
+            <p className="truncate text-[0.82rem] text-muted">{pet ? `Chatting about ${pet.name}` : <><span className="hidden sm:inline">AI helper, not a vet · in an emergency, call a clinic</span><span className="sm:hidden">AI helper, not a vet</span></>}</p>
           </div>
           {pets.length > 0 && (
             <label className="flex items-center gap-2 text-sm font-bold">
@@ -212,13 +232,13 @@ export function ChatClient({ conversationId, conversations, initialMessages, pet
                 </ul>
               )}
               <div className="stagger mt-5 grid gap-2 text-left sm:grid-cols-2 max-sm:[&>button:nth-child(n+5)]:hidden">
-                {starters.map((s) => (
+                {(pet ? petStarters(pet.name, pet.species) : starters).map((s) => (
                   <button key={s} type="button" onClick={() => send(s)} className="rounded-[var(--radius-md)] border-2 border-border bg-surface px-4 py-3 text-[0.92rem] font-bold hover:border-text">{s}</button>
                 ))}
               </div>
             </div>
           )}
-          {messages.map((m) => (
+          {messages.map((m, mi) => (
             m.role === "user" ? (
               <div key={m.id} className="flex justify-end">
                 <p className="max-w-[85%] whitespace-pre-line rounded-[1.25rem] rounded-br-md bg-primary px-4 py-3 text-on-primary">{m.content}</p>
@@ -243,6 +263,9 @@ export function ChatClient({ conversationId, conversations, initialMessages, pet
                         <span className="h-2 w-2 animate-bounce rounded-full bg-muted" /><span className="h-2 w-2 animate-bounce rounded-full bg-muted [animation-delay:120ms]" /><span className="h-2 w-2 animate-bounce rounded-full bg-muted [animation-delay:240ms]" />
                       </span>
                     )}
+                    {!m.emergency && m.content && !busy && isHealthReply(messages, mi) && (
+                      <p className="mt-2 border-t border-border pt-2 text-[0.8rem] font-semibold text-muted">I&apos;m an AI, not a vet. If this keeps going or gets worse, please see one.</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -266,7 +289,7 @@ export function ChatClient({ conversationId, conversations, initialMessages, pet
             />
             <Button type="submit" size="icon" loading={busy} disabled={!input.trim()} aria-label="Send">{!busy && <Send className="h-[1.1rem] w-[1.1rem]" />}</Button>
           </form>
-          <p className="mt-2 text-center text-xs font-semibold text-muted">Kaia is an AI, not a vet. Suggestions aren&apos;t a substitute for a vet · {remaining} of {dailyLimit} messages left today</p>
+          <p className="mt-2 text-center text-xs font-semibold text-muted">{remaining} of {dailyLimit} messages left today</p>
         </div>
       </div>
 

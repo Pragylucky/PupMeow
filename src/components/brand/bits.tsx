@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /** Rubber-stamp label: REUNITED, ADOPTED, FREE ADOPTION… */
-export function Stamp({ children, tone = "violet", className, rotate = -6 }: { children: React.ReactNode; tone?: "violet" | "green" | "red" | "ink" | "teal"; className?: string; rotate?: number }) {
+export function Stamp({ children, tone = "violet", className, rotate = -6, thump = false }: { children: React.ReactNode; tone?: "violet" | "green" | "red" | "ink" | "teal"; className?: string; rotate?: number; thump?: boolean }) {
   const tones = {
     violet: "border-cat text-cat",
     green: "border-success text-success",
@@ -14,9 +14,10 @@ export function Stamp({ children, tone = "violet", className, rotate = -6 }: { c
       className={cn(
         "inline-flex items-center rounded-[0.6rem] border-[3px] bg-paper px-2.5 py-0.5 font-heading text-[0.95rem] font-bold uppercase tracking-[0.08em] shadow-[inset_0_0_0_2px_var(--pm-paper),inset_0_0_0_3.5px_currentColor]",
         tones[tone],
+        thump && "stamp-in",
         className,
       )}
-      style={{ transform: `rotate(${rotate}deg)` }}
+      style={{ transform: `rotate(${rotate}deg)`, ["--r" as string]: `${rotate}deg` }}
     >
       {children}
     </span>
@@ -29,7 +30,7 @@ export function DateTile({ date, className, tone = "red" }: { date: string; clas
   const month = d.toLocaleString("en-IN", { month: "short" }).toUpperCase();
   const top = tone === "red" ? "bg-danger" : tone === "teal" ? "bg-primary" : "bg-ink";
   return (
-    <span className={cn("inline-flex w-14 shrink-0 -rotate-3 flex-col overflow-hidden rounded-xl bg-white text-center shadow-[0_2px_0_rgb(26_34_51/0.25)] ring-2 ring-ink", className)} aria-hidden>
+    <span className={cn("tear-in inline-flex w-14 shrink-0 -rotate-3 flex-col overflow-hidden rounded-xl bg-white text-center shadow-[0_2px_0_rgb(26_34_51/0.25)] ring-2 ring-ink", className)} aria-hidden>
       <span className={cn("py-0.5 text-[0.7rem] font-extrabold tracking-wider text-white", top)}>{month}</span>
       <span className="pb-1 font-heading text-[1.6rem] font-bold leading-tight text-ink">{d.getDate()}</span>
     </span>

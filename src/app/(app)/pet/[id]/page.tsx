@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ChevronRight, HeartPulse, Lock, Pencil, QrCode, Syringe, Users } from "lucide-react";
+import { AlertTriangle, ChevronRight, HeartPulse, IdCard, Lock, Pencil, QrCode, Syringe, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
 import { MINI_PROFILE } from "@/lib/columns";
@@ -114,6 +114,7 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
                 { href: `/pets/${pet.id}/health`, icon: HeartPulse, tone: "bg-primary-soft text-primary-strong", title: "Health records", text: "Private · only you", badge: <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[0.72rem] font-extrabold text-white"><Lock className="h-3 w-3" aria-hidden /> Private</span> },
                 { href: `/pets/${pet.id}/health?tab=vaccination`, icon: Syringe, tone: "bg-danger-soft text-danger", title: "Vaccines and reminders", text: `${vaccines.length} logged${nextDue ? ` · next ${dueLabel(nextDue.next_due_date!)}` : ""}` },
                 { href: match ? `/match/${match.id}` : `/match/new?pet=${pet.id}`, icon: Users, tone: "bg-cat-soft text-cat", title: "Playdate profile", text: match ? (match.is_active ? "Visible to people near you" : "Paused") : "Not set up yet" },
+                { href: `/pet/${pet.id}/passport`, icon: IdCard, tone: "bg-primary-soft text-primary-strong", title: "Pet passport", text: "Printable card with vaccines and a QR code" },
                 { href: `/lost/new?pet=${pet.id}`, icon: QrCode, tone: "bg-secondary-soft text-on-secondary", title: "Lost-pet poster", text: "Ready to share in one tap if you ever need it" },
               ].map((it) => (
                 <Link key={it.title} href={it.href} className="flex items-center gap-3 border-b border-border px-4 py-3.5 last:border-0 hover:bg-surface-2">

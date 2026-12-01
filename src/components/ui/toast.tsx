@@ -5,9 +5,10 @@ import { CheckCircle2, AlertTriangle, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Tone = "success" | "error" | "info";
-interface ToastItem { id: number; message: string; tone: Tone }
+export interface ToastAction { label: string; onClick: () => void }
+interface ToastItem { id: number; message: string; tone: Tone; action?: ToastAction }
 
-const ToastContext = createContext<{ toast: (message: string, tone?: Tone) => void } | null>(null);
+const ToastContext = createContext<{ toast: (message: string, tone?: Tone, action?: ToastAction) => void } | null>(null);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
@@ -15,10 +16,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const dismiss = useCallback((id: number) => setItems((all) => all.filter((t) => t.id !== id)), []);
 
-  const toast = useCallback((message: string, tone: Tone = "success") => {
+  const toast = useCallback((message: string, tone: Tone = "success", action?: ToastAction) => {
     const id = ++counter.current;
-    setItems((all) => [...all.slice(-2), { id, message, tone }]);
-    setTimeout(() => dismiss(id), tone === "error" ? 6000 : 3500);
+    setItems((all) => [...all.slice(-2), { id, message, tone, action }]);
+    // Toasts with an Undo stay a little longer so there's time to tap it.
+    setTimeout(() => dismiss(id), tone === "error" ? 6000 : action ? 7000 : 3500);
   }, [dismiss]);
 
   const value = useMemo(() => ({ toast }), [toast]);
@@ -42,6 +44,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             >
               <Icon className="h-5 w-5 shrink-0" aria-hidden />
               <span className="flex-1">{t.message}</span>
+              {t.action && (
+                <button
+                  type="button"
+                  onClick={() => { t.action!.onClick(); dismiss(t.id); }}
+                  className="-my-1 shrink-0 rounded-full bg-white/20 px-3 py-1.5 text-[0.85rem] font-extrabold hover:bg-white/30"
+                >
+                  {t.action.label}
+                </button>
+              )}
               <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="rounded-full p-1 opacity-80 hover:opacity-100">
                 <X className="h-4 w-4" />
               </button>

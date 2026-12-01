@@ -124,7 +124,7 @@ export default async function AdoptPage({ searchParams }: { searchParams: Promis
         </nav>
         <SpeciesToggle compact />
       </div>
-      <ListingFilters basePath="/adopt" areas={NCR_AREAS} area={sp.area} search={{ value: search, placeholder: "Name or breed" }} hidden={Object.fromEntries(Object.entries(sp).filter(([k, v]) => v && ["near", "vaccinated", "neutered", "mine", "ngo"].includes(k)) as [string, string][])} extra={[
+      <ListingFilters basePath="/adopt" areas={NCR_AREAS} homeArea={viewerArea} area={sp.area} search={{ value: search, placeholder: "Name or breed" }} hidden={Object.fromEntries(Object.entries(sp).filter(([k, v]) => v && ["near", "vaccinated", "neutered", "mine", "ngo"].includes(k)) as [string, string][])} extra={[
         { name: "age", label: "Age", value: sp.age ?? "", options: [{ value: "", label: "any" }, { value: "young", label: "Puppy / kitten" }, { value: "adult", label: "Adult (1–8 yrs)" }, { value: "senior", label: "Senior (8+)" }] },
         { name: "gender", label: "Gender", value: sp.gender ?? "", options: [{ value: "", label: "any" }, { value: "male", label: "Male" }, { value: "female", label: "Female" }] },
       ]} />

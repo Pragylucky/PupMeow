@@ -51,7 +51,7 @@ export function GetStartedCard({ hasPet, firstPetId, hasReminder, kaiaTried, aiO
         <button type="button" onClick={dismiss} className="rounded-full p-2 text-muted hover:bg-surface-2 hover:text-text" aria-label="Hide this checklist"><X className="h-4 w-4" /></button>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount} aria-label="Progress">
-        <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+        <div className="bar-grow h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
       </div>
       <ul className="mt-4 space-y-2">
         {steps.map((s) => {

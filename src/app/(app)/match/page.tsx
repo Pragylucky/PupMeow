@@ -98,7 +98,7 @@ export default async function MatchPage({ searchParams }: { searchParams: Promis
           Only responsible matches: pets must meet the age rule and owners confirm health. No stud fees or sales, ever.
         </p>
       )}
-      <ListingFilters basePath="/match" areas={NCR_AREAS} area={sp.area} hidden={{ purpose }} extra={[
+      <ListingFilters basePath="/match" areas={NCR_AREAS} homeArea={viewerArea} area={sp.area} hidden={{ purpose }} extra={[
         { name: "gender", label: "Gender", value: sp.gender ?? "", options: [{ value: "", label: "any" }, { value: "male", label: "Male" }, { value: "female", label: "Female" }] },
         { name: "age", label: "Age", value: sp.age ?? "", options: [{ value: "", label: "any" }, { value: "young", label: "Under 1 year" }, { value: "adult", label: "1–8 years" }, { value: "senior", label: "8+ years" }] },
       ]} />

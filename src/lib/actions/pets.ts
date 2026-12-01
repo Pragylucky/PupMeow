@@ -141,7 +141,7 @@ export async function addVaccineReminders(petId: string, items: { title: string;
 }
 
 /** "Mark as given": logs today's dose and schedules the next one (when it usually repeats). */
-export async function markHealthDone(recordId: string): Promise<ActionResult<{ nextDue: string | null }>> {
+export async function markHealthDone(recordId: string): Promise<ActionResult<{ nextDue: string | null; undo: { newId: string; oldId: string; oldDue: string | null } }>> {
   const ctx = await actionContext();
   if ("error" in ctx) return { ok: false, error: ctx.error };
   const id = uuidSchema.safeParse(recordId);
@@ -160,22 +160,41 @@ export async function markHealthDone(recordId: string): Promise<ActionResult<{ n
     nextDue = addMonthsIso(today, months);
   }
   const title = rec.title.replace(/^Reminder:\s*/i, "");
-  const { error: insErr } = await ctx.supabase.from("pet_health_records").insert({
+  const { data: created, error: insErr } = await ctx.supabase.from("pet_health_records").insert({
     pet_id: rec.pet_id, owner_id: ctx.userId, type: rec.type, title, date: today, next_due_date: nextDue,
     notes: "Marked as given on Pupmeow.",
-  });
-  if (insErr) return { ok: false, error: friendlyError(insErr, "Couldn't save that.") };
+  }).select("id").single();
+  if (insErr || !created) return { ok: false, error: friendlyError(insErr, "Couldn't save that.") };
   await ctx.supabase.from("pet_health_records").update({ next_due_date: null }).eq("id", rec.id).eq("owner_id", ctx.userId);
   revalidatePath(`/pets/${rec.pet_id}/health`);
   revalidatePath("/pets");
   revalidatePath("/home");
   return {
     ok: true,
-    data: { nextDue },
+    data: { nextDue, undo: { newId: created.id, oldId: rec.id, oldDue: rec.next_due_date } },
     message: nextDue
       ? `Marked as given. Next one is due ${new Date(`${nextDue}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.`
       : "Marked as given.",
   };
+}
+
+/** Reverses "Mark as given": removes the dose that was just logged and puts the old due date back. */
+export async function undoHealthDone(newId: string, oldId: string, oldDue: string | null): Promise<ActionResult> {
+  const ctx = await actionContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const a = uuidSchema.safeParse(newId);
+  const b = uuidSchema.safeParse(oldId);
+  const due = oldDue === null ? { success: true as const, data: null } : dateString.safeParse(oldDue);
+  if (!a.success || !b.success || !due.success) return { ok: false, error: "Couldn't undo that." };
+  const { data: rec } = await ctx.supabase.from("pet_health_records").select("pet_id").eq("id", b.data).eq("owner_id", ctx.userId).maybeSingle();
+  if (!rec) return { ok: false, error: "Record not found." };
+  const { error: delErr } = await ctx.supabase.from("pet_health_records").delete().eq("id", a.data).eq("owner_id", ctx.userId).eq("pet_id", rec.pet_id);
+  if (delErr) return { ok: false, error: friendlyError(delErr, "Couldn't undo that.") };
+  await ctx.supabase.from("pet_health_records").update({ next_due_date: due.data }).eq("id", b.data).eq("owner_id", ctx.userId);
+  revalidatePath(`/pets/${rec.pet_id}/health`);
+  revalidatePath("/pets");
+  revalidatePath("/home");
+  return { ok: true, message: "Undone." };
 }
 
 /** Sets (or changes) when a vaccine or treatment is next due, so reminders can reach the owner. */

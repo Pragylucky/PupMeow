@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Camera, HeartHandshake, MapPin, Plus, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Camera, HeartHandshake, MapPin, Plus, Sparkles, Syringe, Users } from "lucide-react";
 import { requireProfile, getPrivateProfile } from "@/lib/auth";
 import { getSpeciesPref } from "@/lib/species-server";
 import { isKaiaListedInApp } from "@/lib/ai/config";
@@ -9,9 +9,9 @@ import { WithRail } from "@/components/layout/page-layout";
 import { SpeciesToggle } from "@/components/features/species/species-toggle";
 import { LostFoundCard, AdoptionCard, LostRow } from "@/components/features/listings/listing-cards";
 import { PostCard } from "@/components/features/feed/post-card";
-import { AddToCalendar, MarkGivenButton } from "@/components/features/care/reminder-actions";
+import { AddToCalendar, MarkGivenButton, SnoozeButton } from "@/components/features/care/reminder-actions";
 import { PetArt } from "@/components/brand/pet-art";
-import { HeroPets } from "@/components/marketing/landing-motion";
+import { CountUp, HeroPets, Reveal } from "@/components/marketing/landing-motion";
 import { PetImage } from "@/components/brand/pet-image";
 import { DateTile, SectionTitle, Stamp } from "@/components/brand/bits";
 import { KaiaAvatar } from "@/components/features/ai/kaia-avatar";
@@ -48,7 +48,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <section aria-labelledby="reunited-h">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h2 id="reunited-h" className="text-xl font-semibold">Reunited this week</h2>
-                <Stamp tone="violet" className="text-[0.8rem]">Reunited</Stamp>
+                <Stamp tone="violet" thump className="text-[0.8rem]">Reunited</Stamp>
               </div>
               <ul className="space-y-2">{d.reunited.map((r) => <li key={r.id}><LostRow item={r} /></li>)}</ul>
             </section>
@@ -59,17 +59,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {sp.welcome && <WelcomeToast path="/home" />}
       <div className="space-y-7">
         {/* Greeting */}
-        <section className="relative overflow-hidden rounded-[var(--radius-xl)] bg-primary px-5 pb-6 pt-6 text-on-primary sm:px-7 sm:pt-7">
+        <section className="slap relative overflow-hidden rounded-[var(--radius-xl)] bg-primary px-5 pb-6 pt-6 text-on-primary sm:px-7 sm:pt-7" style={{ ["--i" as string]: 0 }}>
           <Confetti />
+          <PawTrail />
           <div className="relative max-w-[34rem]">
             <p className="text-[0.95rem] font-bold text-on-primary/85">{greeting()}, {firstName} 👋</p>
             <h1 className="mt-1 text-[2.1rem] font-semibold leading-[1.05] text-balance sm:text-[2.6rem]">
-              {birthdayPet ? `${birthdayPet.name}'s birthday is coming up!` : d.pets.length ? `What are ${petNames(d.pets)} up to today?` : "Welcome to the pack!"}
+              <Words text={birthdayPet ? `${birthdayPet.name}'s birthday is coming up!` : d.pets.length ? `What are ${petNames(d.pets)} up to today?` : "Welcome to the pack!"} />
             </h1>
             {d.lostNearCount > 0 ? (
               <Link href="/lost" className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-[0.95rem] font-bold hover:bg-white/25">
                 <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff8a8a] opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ff5a5a]" /></span>
-                {d.lostNearCount} lost {d.lostNearCount === 1 ? "pet" : "pets"} near {hood}. Keep an eye out
+                <CountUp value={d.lostNearCount} /> lost {d.lostNearCount === 1 ? "pet" : "pets"} near {hood}. Keep an eye out
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             ) : (
@@ -94,7 +95,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         {/* Care reminder */}
         {next ? (
-          <section aria-labelledby="care-h" className="rounded-[var(--radius-xl)] bg-secondary p-5 text-ink sm:p-6">
+          <section aria-labelledby="care-h" className="slap rounded-[var(--radius-xl)] bg-secondary p-5 text-ink sm:p-6" style={{ ["--i" as string]: 2, ["--slap-r" as string]: "1.4deg" }}>
             <div className="flex flex-wrap items-center gap-4">
               <DateTile date={next.next_due_date!} tone={daysUntil(next.next_due_date!) < 0 ? "red" : "ink"} />
               <div className="min-w-0 flex-1">
@@ -116,6 +117,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   }}
                 />
                 <MarkGivenButton recordId={next.id} variant="white" />
+                <SnoozeButton recordId={next.id} currentDue={next.next_due_date!} />
               </div>
             </div>
             {d.due.length > 1 && (
@@ -132,7 +134,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             )}
           </section>
         ) : d.pets.length === 0 ? (
-          <section className="flex flex-wrap items-center gap-4 rounded-[var(--radius-xl)] bg-secondary p-5 text-ink sm:p-6">
+          <section className="slap flex flex-wrap items-center gap-4 rounded-[var(--radius-xl)] bg-secondary p-5 text-ink sm:p-6" style={{ ["--i" as string]: 2 }}>
             <PetArt pet={{ species: "dog", look: "brown" }} className="h-20 w-20" />
             <div className="min-w-0 flex-1">
               <h2 className="text-[1.45rem] font-semibold">Add your dog or cat</h2>
@@ -140,24 +142,40 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
             <ButtonLink href="/pets/new"><Plus className="h-4 w-4" aria-hidden /> Add a pet</ButtonLink>
           </section>
-        ) : null}
+        ) : (
+          <section aria-label="Care status" style={{ ["--i" as string]: 2 }} className="slap flex flex-wrap items-center gap-4 rounded-[var(--radius-xl)] bg-secondary p-5 text-ink sm:p-6">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/60 text-2xl" aria-hidden>✅</span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[1.45rem] font-semibold leading-tight">All caught up</h2>
+              <p className="text-[0.95rem] font-semibold text-ink/75">Nothing due for {petNames(d.pets)}. Add the next vaccine date and we&apos;ll remind you.</p>
+            </div>
+            <ButtonLink href={`/pets/${d.pets[0].id}/health`} variant="white"><Syringe className="h-4 w-4" aria-hidden /> Add a due date</ButtonLink>
+          </section>
+        )}
 
         <InviteCard hood={hood} neighbours={d.neighbours} />
 
         {/* Quick actions */}
         <nav aria-label="Quick actions" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <QuickTile href="/lost/new" tone="bg-danger text-white halftone" icon={<MapPin className="h-5 w-5" />} title="Lost or found a pet?" text="Alert your area" />
-          <QuickTile href="/post/new" tone="bg-surface text-text" icon={<Camera className="h-5 w-5" />} title="Share a moment" text="Photos of your pet" />
-          <QuickTile href="/match" tone="bg-cat text-white" icon={<Users className="h-5 w-5" />} title="Find a playdate" text="Pets near you" />
+          <QuickTile
+            href={d.pets.length === 1 ? `/lost/new?pet=${d.pets[0].id}` : "/lost/new"}
+            tone="bg-danger text-white halftone"
+            icon={<MapPin className="h-5 w-5" />}
+            title={d.pets.length === 1 ? `Is ${d.pets[0].name} missing?` : "Lost or found a pet?"}
+            text={d.pets.length === 1 ? "Alert your area in 1 tap" : "Alert your area"}
+            index={0}
+          />
+          <QuickTile href="/post/new" tone="bg-surface text-text" icon={<Camera className="h-5 w-5" />} title="Share a moment" text="Photos of your pet" index={1} />
+          <QuickTile href="/match" tone="bg-cat text-white" icon={<Users className="h-5 w-5" />} title="Find a playdate" text="Pets near you" index={2} />
           {aiOn ? (
-            <QuickTile href="/assistant" tone="bg-cream text-ink" icon={<KaiaAvatar size={22} className="bg-transparent" />} title="Ask Kaia" text="Pet-care questions" />
+            <QuickTile href="/assistant" tone="bg-cream text-ink" icon={<KaiaAvatar size={22} className="bg-transparent" />} title="Ask Kaia" text="Pet-care questions" index={3} />
           ) : (
-            <QuickTile href="/adopt" tone="bg-cream text-ink" icon={<HeartHandshake className="h-5 w-5" />} title="Adopt a pet" text="Always free" />
+            <QuickTile href="/adopt" tone="bg-cream text-ink" icon={<HeartHandshake className="h-5 w-5" />} title="Adopt a pet" text="Always free" index={3} />
           )}
         </nav>
 
         {/* Lost near you */}
-        <section aria-labelledby="lost-h">
+        <Reveal><section aria-labelledby="lost-h">
           <SectionTitle action={<Link href="/lost" className="font-bold text-primary hover:underline">See all</Link>}>
             <span id="lost-h">Lost near you</span>
           </SectionTitle>
@@ -171,10 +189,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <p className="font-semibold">No open lost reports. Every pet we know of is home. 🎉</p>
             </div>
           )}
-        </section>
+        </section></Reveal>
 
         {/* Around the neighbourhood */}
-        <section aria-labelledby="around-h">
+        <Reveal><section aria-labelledby="around-h">
           <SectionTitle action={<Link href="/feed" className="font-bold text-primary hover:underline">Open feed</Link>}>
             <span id="around-h">Around {hood}</span>
           </SectionTitle>
@@ -188,21 +206,53 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <ButtonLink href="/post/new" className="mt-3">Share a moment</ButtonLink>
             </div>
           )}
-        </section>
+        </section></Reveal>
 
         {/* Adoption */}
         {d.adoptions.length > 0 && (
-          <section aria-labelledby="adopt-h">
+          <Reveal><section aria-labelledby="adopt-h">
             <SectionTitle action={<Link href="/adopt" className="font-bold text-primary hover:underline">See all</Link>}>
               <span id="adopt-h">Looking for a home</span>
             </SectionTitle>
             <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {d.adoptions.map((a) => <AdoptionCard key={a.id} item={a} viewerArea={area} />)}
             </div>
-          </section>
+          </section></Reveal>
         )}
       </div>
     </WithRail>
+  );
+}
+
+/** Headline whose words rise one after another. */
+function Words({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(" ").map((w, i) => (
+        <span key={i}>
+          <span className="word-rise" style={{ ["--w" as string]: i }}>{w}</span>{" "}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** A trail of paw prints that walks along the bottom of the greeting, one step at a time. */
+function PawTrail() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-3 hidden h-12 sm:block">
+      {Array.from({ length: 8 }).map((_, i) => (
+        <svg
+          key={i}
+          viewBox="0 0 24 24"
+          className="paw-step absolute h-5 w-5 fill-white"
+          style={{ left: `${6 + i * 8.5}%`, bottom: i % 2 ? 2 : 18, animationDelay: `${i * 0.55}s`, rotate: "72deg" }}
+        >
+          <ellipse cx="12" cy="16" rx="5.2" ry="4.4" />
+          <circle cx="5.2" cy="10" r="2.1" /><circle cx="9.4" cy="6" r="2.2" /><circle cx="14.6" cy="6" r="2.2" /><circle cx="18.8" cy="10" r="2.1" />
+        </svg>
+      ))}
+    </div>
   );
 }
 
@@ -212,10 +262,10 @@ function petNames(pets: { name: string }[]) {
   return "your pets";
 }
 
-function QuickTile({ href, tone, icon, title, text }: { href: string; tone: string; icon: React.ReactNode; title: string; text: string }) {
+function QuickTile({ href, tone, icon, title, text, index }: { href: string; tone: string; icon: React.ReactNode; title: string; text: string; index: number }) {
   return (
-    <Link href={href} className={cn("group flex min-h-[7.5rem] flex-col justify-between rounded-[var(--radius-lg)] p-4 shadow-[var(--shadow-card)] transition-transform hover:-translate-y-0.5 focus-visible:-translate-y-0.5", tone)}>
-      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/10" aria-hidden>{icon}</span>
+    <Link href={href} style={{ ["--i" as string]: 3 + index, ["--slap-r" as string]: index % 2 ? "1.8deg" : "-1.8deg" }} className={cn("slap tile-tilt group flex min-h-[7.5rem] flex-col justify-between rounded-[var(--radius-lg)] p-4 shadow-[var(--shadow-card)] focus-visible:-translate-y-0.5", tone)}>
+      <span className="tile-icon flex h-10 w-10 items-center justify-center rounded-full bg-black/10" aria-hidden>{icon}</span>
       <span>
         <span className="block font-heading text-[1.1rem] font-semibold leading-tight">{title}</span>
         <span className="block text-[0.85rem] font-semibold opacity-80">{text}</span>
@@ -232,7 +282,7 @@ function Confetti() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70">
       {dots.map(([l, t, c, s], i) => (
-        <span key={i} className="absolute rounded-full" style={{ left: l, top: t, width: s, height: s, background: c }} />
+        <span key={i} className="float-slow absolute rounded-full" style={{ left: l, top: t, width: s, height: s, background: c, animationDelay: `${-i * 0.8}s`, animationDuration: `${5 + (i % 3)}s` }} />
       ))}
       <svg className="absolute right-[30%] top-4 hidden h-6 w-6 text-white/30 sm:block" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-8.6C1 9 3 5.5 6.4 5.5c2 0 3.2 1.2 3.6 2 .4-.8 1.6-2 3.6-2C17 5.5 19 9 17.3 12.4 15 16.6 12 21 12 21z" transform="translate(2 0)" /></svg>
     </div>
@@ -266,7 +316,7 @@ function MyPetsCard({ pets, due }: { pets: import("@/types/database").PetRow[]; 
                     <span className="block truncate text-[0.85rem] text-muted">{[p.breed?.replace(/ \/ .*$/, ""), formatAge(p.birthday)].filter(Boolean).join(" · ")}</span>
                   </span>
                   {next ? (
-                    <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[0.75rem] font-extrabold", overdue ? "bg-danger text-white" : "bg-secondary text-ink")}>
+                    <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[0.75rem] font-extrabold", overdue ? "soft-pulse bg-danger text-white" : "bg-secondary text-ink")}>
                       {overdue ? "Overdue" : `Due ${formatDate(next).replace(/ \d{4}$/, "")}`}
                     </span>
                   ) : (

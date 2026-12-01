@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MapPin, Plus } from "lucide-react";
+import { MapPin, PawPrint, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { KaiaAvatar } from "@/components/features/ai/kaia-avatar";
 import { ADMIN_NAV, SIDEBAR_NAV, isActive } from "./nav-config";
@@ -39,16 +39,17 @@ export function Sidebar({
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[0.98rem] font-bold transition-colors",
+                    "group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[0.98rem] font-bold transition-[colors,transform] hover:translate-x-0.5",
                     active ? "bg-cream text-ink" : "text-muted hover:bg-surface-2 hover:text-text",
                   )}
                 >
                   {item.icon === "kaia" ? (
                     <KaiaAvatar size={22} className={active ? "" : "opacity-90"} />
                   ) : (
-                    <item.icon className={cn("h-[1.3rem] w-[1.3rem]", active && "text-ink")} strokeWidth={active ? 2.4 : 2} aria-hidden />
+                    <item.icon className={cn("h-[1.3rem] w-[1.3rem] group-hover:animate-[pm-wiggle_520ms_ease-in-out]", active && "text-ink")} strokeWidth={active ? 2.4 : 2} aria-hidden />
                   )}
                   <span className="flex-1">{item.label}</span>
+                  {active && <PawPrint key={pathname} className="h-4 w-4 -rotate-12 animate-[pm-tab-pop_400ms_ease-out] text-ink/60" aria-hidden />}
                   {item.href === "/notifications" && unread > 0 && (
                     <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-extrabold text-white">{unread > 99 ? "99+" : unread}</span>
                   )}
