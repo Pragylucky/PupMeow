@@ -7,7 +7,7 @@ type Variant = "primary" | "teal" | "secondary" | "violet" | "outline" | "ghost"
 type Size = "sm" | "md" | "lg" | "icon" | "icon-sm";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap select-none [&_svg]:shrink-0 transition-[background-color,box-shadow,transform,color,border-color] active:scale-[0.96] hover:-translate-y-px disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap select-none [&_svg]:shrink-0 transition-[background-color,box-shadow,transform,color,border-color] duration-200 ease-[cubic-bezier(0.2,0.9,0.3,1.5)] hover:-translate-y-0.5 hover:scale-[1.035] active:translate-y-0 active:scale-[0.95] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 const variants: Record<Variant, string> = {
   primary: "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(26_34_51/0.18),0_6px_14px_-6px_rgb(26_34_51/0.35)] bg-strong text-on-strong hover:opacity-90",

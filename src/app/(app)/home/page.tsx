@@ -13,6 +13,7 @@ import { LostFoundCard, AdoptionCard, LostRow } from "@/components/features/list
 import { PostCard } from "@/components/features/feed/post-card";
 import { AddToCalendar, MarkGivenButton, SnoozeButton } from "@/components/features/care/reminder-actions";
 import { PetArt } from "@/components/brand/pet-art";
+import { PawMark, PeekPet } from "@/components/brand/doodles";
 import { CountUp, HeroPets, Reveal } from "@/components/marketing/landing-motion";
 import { PetImage } from "@/components/brand/pet-image";
 import { DateTile, SectionTitle, Stamp } from "@/components/brand/bits";
@@ -119,8 +120,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         {/* Care reminder */}
         {next ? (
-          <section aria-labelledby="care-h" className="slap rounded-[var(--radius-xl)] bg-secondary p-5 text-ink sm:p-6" style={{ ["--i" as string]: 2, ["--slap-r" as string]: "1.4deg" }}>
+          <section aria-labelledby="care-h" className="slap relative mt-4 rounded-[var(--radius-xl)] bg-secondary p-5 text-ink sm:p-6" style={{ ["--i" as string]: 2, ["--slap-r" as string]: "1.4deg" }}>
             <div className="flex flex-wrap items-center gap-4">
+              <PeekPet pet={{ species: "cat", look: "violet" }} className="right-10" />
               <DateTile date={next.next_due_date!} tone={daysUntil(next.next_due_date!) < 0 ? "red" : "ink"} />
               <div className="min-w-0 flex-1">
                 <h2 id="care-h" className="text-[1.45rem] font-semibold leading-tight">
@@ -290,9 +292,10 @@ function petNames(pets: { name: string }[]) {
 
 function QuickTile({ href, tone, icon, title, text, index }: { href: string; tone: string; icon: React.ReactNode; title: string; text: string; index: number }) {
   return (
-    <Link href={href} style={{ ["--i" as string]: 3 + index, ["--slap-r" as string]: index % 2 ? "1.8deg" : "-1.8deg" }} className={cn("slap tile-tilt group flex min-h-[7.5rem] flex-col justify-between rounded-[var(--radius-lg)] p-4 shadow-[var(--shadow-card)] focus-visible:-translate-y-0.5", tone)}>
-      <span className="tile-icon flex h-10 w-10 items-center justify-center rounded-full bg-black/10" aria-hidden>{icon}</span>
-      <span>
+    <Link href={href} style={{ ["--i" as string]: 3 + index, ["--slap-r" as string]: index % 2 ? "1.8deg" : "-1.8deg" }} className={cn("slap tile-tilt group relative flex min-h-[7.5rem] overflow-hidden flex-col justify-between rounded-[var(--radius-lg)] p-4 shadow-[var(--shadow-card)] focus-visible:-translate-y-0.5", tone)}>
+      <PawMark className="-bottom-4 -right-3 h-24 w-24 -rotate-[18deg] opacity-[0.13] transition-transform duration-300 group-hover:rotate-[-4deg] group-hover:scale-110" />
+      <span className="tile-icon relative flex h-10 w-10 items-center justify-center rounded-full bg-black/10" aria-hidden>{icon}</span>
+      <span className="relative">
         <span className="block font-heading text-[1.1rem] font-semibold leading-tight">{title}</span>
         <span className="block text-[0.85rem] font-semibold opacity-80">{text}</span>
       </span>

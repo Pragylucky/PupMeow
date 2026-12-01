@@ -14,8 +14,8 @@ export function LogoMark({ className, size = 32 }: { className?: string; size?: 
 
 export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2 rounded-xl", className)} aria-label="Pupmeow home">
-      <LogoMark />
+    <Link href={href} className={cn("group inline-flex items-center gap-2 rounded-xl", className)} aria-label="Pupmeow home">
+      <LogoMark className="transition-transform group-hover:animate-[pm-wiggle_600ms_ease-in-out]" />
       <span className="font-heading text-[1.45rem] font-semibold tracking-tight text-text">
         pupmeow
       </span>

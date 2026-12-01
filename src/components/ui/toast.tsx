@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
-import { CheckCircle2, AlertTriangle, Info, X } from "lucide-react";
+import { PawPrint, AlertTriangle, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Tone = "success" | "error" | "info";
@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div aria-live="polite" aria-atomic="false" className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6">
         {items.map((t) => {
-          const Icon = t.tone === "success" ? CheckCircle2 : t.tone === "error" ? AlertTriangle : Info;
+          const Icon = t.tone === "success" ? PawPrint : t.tone === "error" ? AlertTriangle : Info;
           return (
             <div
               key={t.id}

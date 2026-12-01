@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlarmClock, CalendarPlus, Check } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -41,9 +41,12 @@ export function AddToCalendar({ event, label = "Add to calendar", className, ton
 /** Logs today's dose and schedules the next one. */
 export function MarkGivenButton({ recordId, className, variant = "outline", size = "md", label = "Mark as given" }: { recordId: string; className?: string; variant?: ButtonProps["variant"]; size?: ButtonProps["size"]; label?: string }) {
   const [pending, start] = useTransition();
+  const [burst, setBurst] = useState(0);
   const router = useRouter();
   const toast = useToast();
   return (
+    <span className="relative inline-flex">
+    {burst > 0 && <Burst key={burst} />}
     <Button
       variant={variant}
       size={size}
@@ -52,6 +55,7 @@ export function MarkGivenButton({ recordId, className, variant = "outline", size
       onClick={() => start(async () => {
         const r = await markHealthDone(recordId);
         if (!r.ok) { toast(r.error, "error"); return; }
+        setBurst((n) => n + 1);
         const { newId, oldId, oldDue } = r.data!.undo;
         toast(r.message ?? "Saved", "success", {
           label: "Undo",
@@ -65,6 +69,30 @@ export function MarkGivenButton({ recordId, className, variant = "outline", size
     >
       {!pending && <Check className="h-[1.1rem] w-[1.1rem]" aria-hidden />} {label}
     </Button>
+    </span>
+  );
+}
+
+const BURST = ["🐾", "❤️", "✨", "🐾", "💛", "✨", "🐾", "❤️"];
+
+/** Paws, hearts and sparkles that pop out of a button when something good happens. */
+function Burst() {
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0 z-10">
+      {BURST.map((e, i) => {
+        const a = (i / BURST.length) * Math.PI * 2 - Math.PI / 2;
+        const r = 46 + (i % 3) * 12;
+        return (
+          <span
+            key={i}
+            className="absolute left-1/2 top-1/2 text-[1.05rem]"
+            style={{ ["--dx" as string]: `${Math.cos(a) * r}px`, ["--dy" as string]: `${Math.sin(a) * r - 6}px`, ["--rot" as string]: `${(i % 2 ? 1 : -1) * 40}deg`, animation: `pm-burst 800ms ${i * 25}ms ease-out both` }}
+          >
+            {e}
+          </span>
+        );
+      })}
+    </span>
   );
 }
 

@@ -1,4 +1,6 @@
+import { PawPrint } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Squiggle } from "./doodles";
 
 /** Rubber-stamp label: REUNITED, ADOPTED, FREE ADOPTION… */
 export function Stamp({ children, tone = "violet", className, rotate = -6, thump = false }: { children: React.ReactNode; tone?: "violet" | "green" | "red" | "ink" | "teal"; className?: string; rotate?: number; thump?: boolean }) {
@@ -30,7 +32,7 @@ export function DateTile({ date, className, tone = "red" }: { date: string; clas
   const month = d.toLocaleString("en-IN", { month: "short" }).toUpperCase();
   const top = tone === "red" ? "bg-danger" : tone === "teal" ? "bg-primary" : "bg-ink";
   return (
-    <span className={cn("tear-in inline-flex w-14 shrink-0 -rotate-3 flex-col overflow-hidden rounded-xl bg-white text-center shadow-[0_2px_0_rgb(26_34_51/0.25)] ring-2 ring-ink", className)} aria-hidden>
+    <span className={cn("tear-in inline-flex w-14 shrink-0 -rotate-3 flex-col overflow-hidden rounded-[0.9rem] bg-white text-center shadow-[0_2px_0_rgb(26_34_51/0.25)] ring-2 ring-ink", className)} aria-hidden>
       <span className={cn("py-0.5 text-[0.7rem] font-extrabold tracking-wider text-white", top)}>{month}</span>
       <span className="pb-1 font-heading text-[1.6rem] font-bold leading-tight text-ink">{d.getDate()}</span>
     </span>
@@ -76,7 +78,13 @@ export function TipCard({ tone, title, children, footer, className }: { tone: Se
 export function SectionTitle({ children, action, className, as: Tag = "h2" }: { children: React.ReactNode; action?: React.ReactNode; className?: string; as?: "h2" | "h3" }) {
   return (
     <div className={cn("mb-3 flex items-end justify-between gap-3", className)}>
-      <Tag className="text-[1.4rem] font-semibold leading-tight sm:text-2xl">{children}</Tag>
+      <Tag className="flex items-center gap-2 text-[1.4rem] font-semibold leading-tight sm:text-2xl">
+        <PawPrint className="h-[1.15rem] w-[1.15rem] shrink-0 -rotate-12 text-primary" aria-hidden />
+        <span className="relative inline-block">
+          {children}
+          <Squiggle className="text-secondary" />
+        </span>
+      </Tag>
       {action}
     </div>
   );
