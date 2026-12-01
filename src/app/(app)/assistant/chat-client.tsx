@@ -66,9 +66,9 @@ export function withEmergencyFlags(list: Msg[]): Msg[] {
   return list.map((m, i) => (m.role === "assistant" && i > 0 && list[i - 1].role === "user" && detectEmergency(list[i - 1].content) ? { ...m, emergency: true } : m));
 }
 
-export function ChatClient({ conversationId, conversations, initialMessages, pets, initialPetId, dailyLimit, remaining: initialRemaining, firstName, starters = STARTERS, today = [] }: {
+export function ChatClient({ conversationId, conversations, initialMessages, pets, initialPetId, dailyLimit, remaining: initialRemaining, firstName, starters = STARTERS, today = [], autoSend }: {
   conversationId: string | null; conversations: AiConversationRow[]; initialMessages: Msg[]; pets: Pick<PetRow, "id" | "name" | "species">[]; initialPetId: string | null; dailyLimit: number; remaining: number; firstName: string;
-  starters?: string[]; today?: TodayChip[];
+  starters?: string[]; today?: TodayChip[]; autoSend?: string;
 }) {
   const [messages, setMessages] = useState<Msg[]>(withEmergencyFlags(initialMessages));
   const [input, setInput] = useState("");
@@ -175,6 +175,16 @@ export function ChatClient({ conversationId, conversations, initialMessages, pet
       if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
     }
   };
+
+  // A question passed in the link (Home's "Ask Kaia" starters) is sent once, as soon as the chat opens.
+  const autoSent = useRef(false);
+  useEffect(() => {
+    if (autoSend && !autoSent.current && messages.length === 0) {
+      autoSent.current = true;
+      void send(autoSend);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const history = (
     <ul className="divide-y divide-border">

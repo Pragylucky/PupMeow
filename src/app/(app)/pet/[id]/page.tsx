@@ -10,6 +10,7 @@ import { PostGrid } from "@/components/features/feed/post-grid";
 import { WithRail } from "@/components/layout/page-layout";
 import { Steps, TipCard, SectionTitle } from "@/components/brand/bits";
 import { PetImage } from "@/components/brand/pet-image";
+import { FirstPetCelebration } from "@/components/features/home/first-pet-celebration";
 import { Avatar } from "@/components/ui/avatar";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -31,8 +32,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: pet.name, description: desc, openGraph: { title: `${pet.name} on Pupmeow`, description: desc, images: pet.photo_url ? [pet.photo_url] : undefined } };
 }
 
-export default async function PetPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> }) {
   const { id } = await params;
+  const justAdded = (await searchParams).new === "1";
   const pet = await load(id);
   if (!pet) notFound();
   const user = await getViewer();
@@ -72,6 +74,7 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
       }
     >
       <article className="space-y-5">
+        {isOwner && justAdded && <FirstPetCelebration name={pet.name} petId={pet.id} species={pet.species} />}
         <section className={cn("overflow-hidden rounded-[var(--radius-xl)] p-4 sm:p-6", band)}>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
             <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-[var(--radius-lg)] bg-white sm:w-56">

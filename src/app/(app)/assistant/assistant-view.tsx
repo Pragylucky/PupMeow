@@ -9,7 +9,7 @@ import { KaiaAvatar } from "@/components/features/ai/kaia-avatar";
 import { ChatClient } from "./chat-client";
 import type { AiConversationRow, AiMessageRow, PetRow } from "@/types/database";
 
-export async function AssistantView({ conversationId }: { conversationId: string | null }) {
+export async function AssistantView({ conversationId, initialQuestion, requestedPetId }: { conversationId: string | null; initialQuestion?: string; requestedPetId?: string }) {
   const profile = await requireProfile(conversationId ? `/assistant/${conversationId}` : "/assistant");
   const dailyLimit = getAiDailyLimit();
   if (!isAiAssistantEnabled()) {
@@ -63,7 +63,8 @@ export async function AssistantView({ conversationId }: { conversationId: string
         conversations={(convs ?? []) as AiConversationRow[]}
         initialMessages={messages.map((m) => ({ id: m.id, role: m.role, content: m.content }))}
         pets={(pets ?? []) as Pick<PetRow, "id" | "name" | "species">[]}
-        initialPetId={current?.pet_id ?? null}
+        initialPetId={current?.pet_id ?? requestedPetId ?? null}
+        autoSend={initialQuestion}
         dailyLimit={dailyLimit}
         remaining={Math.max(0, dailyLimit - used)}
         firstName={(profile.display_name ?? profile.username ?? "there").split(" ")[0]}

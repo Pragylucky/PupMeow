@@ -4,6 +4,8 @@ import { ArrowRight, Camera, HeartHandshake, MapPin, Plus, Sparkles, Syringe, Us
 import { requireProfile, getPrivateProfile } from "@/lib/auth";
 import { getSpeciesPref } from "@/lib/species-server";
 import { isKaiaListedInApp } from "@/lib/ai/config";
+import { fetchWeather, ncrCityFor } from "@/lib/ai/live-context";
+import { dailyTip } from "@/lib/home-tips";
 import { loadHome } from "@/lib/home";
 import { WithRail } from "@/components/layout/page-layout";
 import { SpeciesToggle } from "@/components/features/species/species-toggle";
@@ -22,21 +24,29 @@ import { WelcomeToast } from "../feed/welcome-toast";
 import { PushPromptCard } from "@/components/features/push/push-toggle";
 import { GetStartedCard } from "@/components/features/home/get-started";
 import { InviteCard } from "@/components/features/home/invite-card";
+import { AskKaiaCard, PetSpotlight } from "@/components/features/home/pet-spotlight";
 
 export const metadata: Metadata = { title: "Home", robots: { index: false } };
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ welcome?: string; pet?: string }> }) {
   const sp = await searchParams;
   const profile = await requireProfile("/home");
   const priv = await getPrivateProfile();
   const species = await getSpeciesPref();
   const area = priv?.home_area ?? profile.area;
-  const d = await loadHome({ userId: profile.id, area, species });
+  // Weather and air are cached for 30 minutes and time out quickly, so they never hold the page up.
+  const [d, weather] = await Promise.all([
+    loadHome({ userId: profile.id, area, species }),
+    fetchWeather(ncrCityFor(area)).catch(() => null),
+  ]);
+  const spotPet = d.pets.find((p) => p.id === sp.pet) ?? d.pets[0];
   const firstName = (profile.display_name ?? profile.username ?? "friend").split(" ")[0];
   const hood = shortArea(area);
   const aiOn = isKaiaListedInApp();
   const next = d.due[0];
   const birthdayPet = d.pets.find((p) => birthdaySoon(p.birthday, 10));
+  const spotDue = spotPet ? d.due.find((r) => r.pet_id === spotPet.id) : undefined;
+  const tip = spotPet ? dailyTip({ name: spotPet.name, species: spotPet.species, weather, month: new Date().getMonth() + 1 }) : null;
 
   return (
     <WithRail
@@ -58,7 +68,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     >
       {sp.welcome && <WelcomeToast path="/home" />}
       <div className="space-y-7">
-        {/* Greeting */}
+        {/* Pets first: once there is a pet, Home leads with them. */}
+        {spotPet && tip ? (
+          <PetSpotlight
+            pet={spotPet}
+            others={d.pets.filter((p) => p.id !== spotPet.id)}
+            nextDue={spotDue}
+            tip={tip}
+            aiOn={aiOn}
+            firstName={firstName}
+            lostNearCount={d.lostNearCount}
+            hood={hood}
+            birthdayLine={birthdaySoon(spotPet.birthday, 10) ? `Birthday coming up 🎂 · ${formatAge(spotPet.birthday) ?? ""}` : undefined}
+          />
+        ) : (
         <section className="slap relative overflow-hidden rounded-[var(--radius-xl)] bg-primary px-5 pb-6 pt-6 text-on-primary sm:px-7 sm:pt-7" style={{ ["--i" as string]: 0 }}>
           <Confetti />
           <PawTrail />
@@ -85,6 +108,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </HeroPets>
           </div>
         </section>
+        )}
 
         {/* New-member checklist; once its server-side steps are done, only the alerts nudge remains. */}
         {d.pets.length > 0 && d.hasReminder && (!aiOn || d.kaiaTried) ? (
@@ -152,6 +176,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <ButtonLink href={`/pets/${d.pets[0].id}/health`} variant="white"><Syringe className="h-4 w-4" aria-hidden /> Add a due date</ButtonLink>
           </section>
         )}
+
+        {aiOn && <AskKaiaCard pet={spotPet} />}
 
         <InviteCard hood={hood} neighbours={d.neighbours} />
 
